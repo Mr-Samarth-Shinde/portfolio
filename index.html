@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Samarth Shinde — Junior Penetration Tester</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080c10;
+    --bg2: #0d1117;
+    --surface: #111820;
+    --border: #1e2d3d;
+    --accent: #00e5a0;
+    --accent2: #00bfff;
+    --text: #c9d1d9;
+    --muted: #4a5568;
+    --heading: #e6edf3;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,229,160,0.012) 2px,
+      rgba(0,229,160,0.012) 4px
+    );
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 900;
+    padding: 1.2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.4s, background 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(8,12,16,0.92);
+    backdrop-filter: blur(12px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 6rem 4rem 4rem;
+    position: relative;
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.3;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-content {
+    max-width: 900px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+  .hero-tag::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--accent);
+  }
+  h1 {
+    font-family: var(--sans);
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: var(--heading);
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s ease forwards;
+  }
+  h1 .dim { color: var(--muted); }
+  h1 .acc { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 500px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s ease forwards;
+    line-height: 1.9;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.65s ease forwards;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    background: var(--accent);
+    color: #080c10;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s, transform 0.2s;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* TERMINAL */
+  .terminal {
+    position: absolute;
+    right: 4rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    opacity: 0;
+    animation: fadeIn 1s 0.9s ease forwards;
+  }
+  .terminal-bar {
+    padding: 0.6rem 1rem;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .terminal-body { padding: 1rem; min-height: 180px; }
+  .term-line { color: var(--muted); margin-bottom: 0.3rem; }
+  .term-line .acc { color: var(--accent); }
+  .term-line .acc2 { color: var(--accent2); }
+  .term-line .warn { color: #febc2e; }
+  .cursor {
+    display: inline-block;
+    width: 7px; height: 14px;
+    background: var(--accent);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 5rem 4rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 16px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--sans);
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+  }
+
+  /* SKILLS GRID */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .skill-card {
+    background: var(--bg);
+    padding: 1.5rem;
+    transition: background 0.2s;
+    cursor: default;
+  }
+  .skill-card:hover { background: var(--surface); }
+  .skill-icon { font-size: 1.4rem; margin-bottom: 0.75rem; }
+  .skill-name {
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 0.4rem;
+  }
+  .skill-desc { font-size: 12px; color: var(--muted); }
+
+  /* TOOLS ROW */
+  .tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2.5rem;
+  }
+  .tool-pill {
+    padding: 4px 14px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .tool-pill:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PROJECTS */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .project-card {
+    background: var(--bg);
+    padding: 1.75rem;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .project-card:hover { background: var(--surface); }
+  .project-tag {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+  .project-title {
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 0.6rem;
+    line-height: 1.3;
+  }
+  .project-desc { font-size: 12px; color: var(--muted); line-height: 1.8; }
+  .project-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  .chip {
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* FEATURED PROJECT */
+  .project-featured {
+    grid-column: 1 / -1;
+    border-left: 2px solid var(--accent) !important;
+    background: linear-gradient(135deg, #080c10 0%, #0d1a12 100%) !important;
+  }
+  .project-featured:hover { background: linear-gradient(135deg, var(--surface) 0%, #0f2018 100%) !important; }
+  .featured-badge {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,160,0.3);
+    padding: 2px 10px;
+    margin-bottom: 0.75rem;
+  }
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+  .proj-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 5px 14px;
+    font-size: 11px;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .proj-link:hover { border-color: var(--accent); color: var(--accent); }
+  .proj-link-primary {
+    border-color: rgba(0,229,160,0.4);
+    color: var(--accent);
+  }
+  .proj-link-primary:hover { border-color: var(--accent); }
+
+  /* ACHIEVEMENTS ROW */
+  .achieve-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 3rem;
+  }
+  .achieve-item {
+    background: var(--bg);
+    padding: 1.5rem;
+    text-align: center;
+    transition: background 0.2s;
+  }
+  .achieve-item:hover { background: var(--surface); }
+  .achieve-num {
+    font-family: var(--sans);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+  }
+  .achieve-label {
+    font-size: 11px;
+    color: var(--heading);
+    line-height: 1.5;
+  }
+  .achieve-label span { color: var(--muted); font-size: 10px; }
+
+  /* EXPERIENCE */
+  .exp-item {
+    border-left: 1px solid var(--border);
+    padding-left: 2rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .exp-item::before {
+    content: '';
+    position: absolute;
+    left: -4px; top: 6px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .exp-company {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+  .exp-role {
+    font-family: var(--sans);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--heading);
+    margin-bottom: 0.2rem;
+  }
+  .exp-date { font-size: 11px; color: var(--muted); margin-bottom: 0.75rem; }
+  .exp-bullets { list-style: none; }
+  .exp-bullets li {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0.2rem 0;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .exp-bullets li::before { content: '▸'; color: var(--accent); flex-shrink: 0; }
+
+  /* CERTS */
+  .certs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .cert-chip {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+  .cert-chip:hover { border-color: var(--accent); }
+  .cert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .cert-dot.pursuing { background: var(--muted); }
+  .cert-name { font-size: 13px; color: var(--heading); font-weight: 500; }
+  .cert-sub { font-size: 10px; color: var(--muted); }
+
+  /* CONTACT */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .contact-intro {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+  .contact-links { display: flex; flex-direction: column; gap: 0.75rem; }
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+  }
+  .contact-link:hover { color: var(--accent); }
+  .contact-link::before { content: '→'; color: var(--accent); font-size: 12px; }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-form input,
+  .contact-form textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+  .contact-form input:focus,
+  .contact-form textarea:focus { border-color: var(--accent); }
+  .contact-form input::placeholder,
+  .contact-form textarea::placeholder { color: var(--muted); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer span { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 800px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .terminal { display: none; }
+    section { padding: 3.5rem 1.5rem; }
+    .contact-grid { grid-template-columns: 1fr; gap: 2rem; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="nav-logo">samarth<span>.sh</span></div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Junior Penetration Tester · Pune, India · Open to Opportunities</div>
+    <h1>
+      Samarth<br/>
+      <span class="dim">Shinde</span><br/>
+      <span class="acc">Jr. Pen Tester.</span>
+    </h1>
+    <p class="hero-sub">
+      Results-driven Junior Penetration Tester with hands-on Web Application VAPT experience aligned to OWASP Top 10.
+      Built WAF-Sentinel — ML-powered WAF trained on 893K+ payloads achieving F1: 1.0.
+      CompTIA PenTest+ candidate · Burp Suite · Metasploit · Nmap
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">View Projects →</a>
+      <a href="#contact" class="btn-ghost">Hire Me</a>
+      <a id="resume-dl" href="#" class="btn-ghost" download="Samarth-Shinde-Resume.pdf">⬇ Resume</a>
+    </div>
+  </div>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <span class="dot dot-r"></span>
+      <span class="dot dot-y"></span>
+      <span class="dot dot-g"></span>
+    </div>
+    <div class="terminal-body" id="term-body">
+      <div class="term-line"><span class="acc">▶</span> burpsuite --project vapt-session</div>
+    </div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label reveal">Expertise</div>
+  <div class="section-title reveal">What I do</div>
+  <div class="skills-grid reveal">
+    <div class="skill-card">
+      <div class="skill-icon">◈</div>
+      <div class="skill-name">Web App Pentesting</div>
+      <div class="skill-desc">OWASP Top 10, SQLi, XSS, CSRF, IDOR, broken auth, insecure session management — manual + automated</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">⬡</div>
+      <div class="skill-name">Network Security</div>
+      <div class="skill-desc">Service enumeration, port scanning, traffic analysis, lateral movement detection, insecure config review</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">◉</div>
+      <div class="skill-name">Vulnerability Assessment</div>
+      <div class="skill-desc">CVE analysis, CVSS scoring, false positive elimination, risk-rated reporting with remediation guidance</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">☁</div>
+      <div class="skill-name">Cloud Security</div>
+      <div class="skill-desc">Cloud misconfiguration review, IAM policy analysis, exposed asset identification, internet-facing risk assessment</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">⬟</div>
+      <div class="skill-name">Application Security</div>
+      <div class="skill-desc">Secure SDLC awareness, threat modelling, business logic flaws, API security — OAuth, rate limiting, key exposure</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">⬢</div>
+      <div class="skill-name">GRC &amp; Compliance</div>
+      <div class="skill-desc">ISO 27001 framework awareness, risk assessment, security policy documentation, audit support &amp; gap analysis</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">◫</div>
+      <div class="skill-name">Security Operations</div>
+      <div class="skill-desc">Alert triage, SOC L1/L2 workflows, escalation procedures, SOP adherence, incident tracking &amp; documentation</div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">◎</div>
+      <div class="skill-name">Phishing &amp; Threat Intel</div>
+      <div class="skill-desc">Phishing detection, brand abuse monitoring, DNS/URL/domain analysis, OSINT, indicator-of-compromise review</div>
+    </div>
+  </div>
+
+  <!-- Keyword cloud for ATS & recruiters -->
+  <div class="tools-row reveal">
+    <div class="tool-pill">Burp Suite</div>
+    <div class="tool-pill">Metasploit</div>
+    <div class="tool-pill">Nmap</div>
+    <div class="tool-pill">Wireshark</div>
+    <div class="tool-pill">OWASP ZAP</div>
+    <div class="tool-pill">Nessus</div>
+    <div class="tool-pill">OpenVAS</div>
+    <div class="tool-pill">Netcat</div>
+    <div class="tool-pill">tcpdump</div>
+    <div class="tool-pill">SQLmap</div>
+    <div class="tool-pill">Hydra</div>
+    <div class="tool-pill">Gobuster</div>
+    <div class="tool-pill">BloodHound</div>
+    <div class="tool-pill">John the Ripper</div>
+    <div class="tool-pill">Sublist3r</div>
+    <div class="tool-pill">Amass</div>
+    <div class="tool-pill">Shodan</div>
+    <div class="tool-pill">theHarvester</div>
+    <div class="tool-pill">MobSF</div>
+    <div class="tool-pill">Postman</div>
+    <div class="tool-pill">OWASP Top 10</div>
+    <div class="tool-pill">OWASP API Top 10</div>
+    <div class="tool-pill">OWASP Mobile Top 10</div>
+    <div class="tool-pill">ISO 27001</div>
+    <div class="tool-pill">NIST CSF</div>
+    <div class="tool-pill">CVSS v3</div>
+    <div class="tool-pill">CVE Research</div>
+    <div class="tool-pill">Threat Modelling</div>
+    <div class="tool-pill">Secure SDLC</div>
+    <div class="tool-pill">GRC</div>
+    <div class="tool-pill">JWT Abuse</div>
+    <div class="tool-pill">OAuth 2.0</div>
+    <div class="tool-pill">REST API Security</div>
+    <div class="tool-pill">AD Enumeration</div>
+    <div class="tool-pill">Kerberoasting</div>
+    <div class="tool-pill">Pass-the-Hash</div>
+    <div class="tool-pill">Google Dorking</div>
+    <div class="tool-pill">OSINT</div>
+    <div class="tool-pill">Subdomain Enumeration</div>
+    <div class="tool-pill">Firewall Evasion</div>
+    <div class="tool-pill">MITM Basics</div>
+    <div class="tool-pill">Android APK Analysis</div>
+    <div class="tool-pill">Python</div>
+    <div class="tool-pill">Bash Scripting</div>
+    <div class="tool-pill">Kali Linux</div>
+    <div class="tool-pill">Parrot OS</div>
+    <div class="tool-pill">TryHackMe</div>
+    <div class="tool-pill">HackTheBox</div>
+    <div class="tool-pill">PortSwigger Academy</div>
+    <div class="tool-pill">VirtualBox</div>
+    <div class="tool-pill">VMware</div>
+    <div class="tool-pill">VAPT</div>
+    <div class="tool-pill">Penetration Testing</div>
+    <div class="tool-pill">Responsible Disclosure</div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label reveal">Work</div>
+  <div class="section-title reveal">Experience</div>
+  <div class="reveal">
+    <div class="exp-item">
+      <div class="exp-company">CyArt</div>
+      <div class="exp-role">VAPT Intern</div>
+      <div class="exp-date">Dec 2025 – Feb 2026 · Pune, India</div>
+      <ul class="exp-bullets">
+        <li>Conducted web application penetration tests on 5+ client applications, identifying 20+ vulnerabilities including SQLi, XSS, CSRF, and broken authentication mapped to OWASP Top 10</li>
+        <li>Executed manual and automated testing using Burp Suite and OWASP ZAP, reducing false-positive rates by 35%</li>
+        <li>Designed 50+ test cases and delivered CVSS-rated vulnerability reports across 3 re-testing cycles</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label reveal">Work</div>
+  <div class="section-title reveal">Projects</div>
+  <div class="projects-grid reveal">
+
+    <div class="project-card project-featured">
+      <div class="featured-badge">★ Featured Project</div>
+      <div class="project-tag">ML Security Tool</div>
+      <div class="project-title">Intelligent WAF — WAF Sentinel</div>
+      <div class="project-desc">
+        Real-time ML-powered Web Application Firewall that intercepts and classifies HTTP requests using a Random Forest + XGBoost ensemble model trained on 893,000+ labeled payloads.
+        Achieves F1 score of 1.0 with zero false positives across 7 attack categories — SQLi, XSS, LFI, RCE, SSRF, and XXE.
+        Features a transparent HTTP proxy layer, OWASP fallback rule engine, real-time cybersecurity dashboard, and interactive payload analysis lab. Deployed on cloud with live API.
+      </div>
+      <div class="project-chips">
+        <div class="chip">Python</div>
+        <div class="chip">Machine Learning</div>
+        <div class="chip">Flask</div>
+        <div class="chip">XGBoost</div>
+        <div class="chip">Random Forest</div>
+        <div class="chip">Scikit-learn</div>
+        <div class="chip">893k+ Payloads</div>
+        <div class="chip">F1: 1.0</div>
+      </div>
+      <div class="project-links">
+        <a href="https://waf-sentinel.onrender.com/waf-dashboard/health" target="_blank" class="proj-link proj-link-primary">⚡ Live Demo</a>
+        <a href="https://mr-samarth-shinde.github.io/waf-sentinel" target="_blank" class="proj-link">📊 Dashboard</a>
+        <a href="https://github.com/Mr-Samarth-Shinde/waf-sentinel" target="_blank" class="proj-link">💻 GitHub</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-tag">Web App VAPT</div>
+      <div class="project-title">Web App VAPT – OWASP Top 10</div>
+      <div class="project-desc">
+        Performed end-to-end penetration testing identifying 12 critical/high findings including SQLi, Reflected XSS, CSRF, and IDOR.
+        Uncovered business logic flaws missed by automated scanners via manual testing. Delivered structured report with CVSS scores and developer-ready remediation steps.
+      </div>
+      <div class="project-chips">
+        <div class="chip">SQLi</div>
+        <div class="chip">XSS</div>
+        <div class="chip">CSRF</div>
+        <div class="chip">IDOR</div>
+        <div class="chip">Burp Suite</div>
+        <div class="chip">OWASP ZAP</div>
+        <div class="chip">Nmap</div>
+        <div class="chip">CVSS Scoring</div>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-tag">Network · Exploitation</div>
+      <div class="project-title">Network VA &amp; Penetration Testing</div>
+      <div class="project-desc">
+        Assessed Metasploitable 2 &amp; 3 environments, discovering 15+ exposed services and exploitable misconfigurations.
+        Validated findings via Metasploit exploitation and analysed traffic with Wireshark to identify insecure protocols and sensitive data in transit.
+      </div>
+      <div class="project-chips">
+        <div class="chip">Nmap</div>
+        <div class="chip">Metasploit</div>
+        <div class="chip">Wireshark</div>
+        <div class="chip">OpenVAS</div>
+        <div class="chip">Metasploitable 2 &amp; 3</div>
+        <div class="chip">Post-Exploitation</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="section-label reveal">Credentials</div>
+  <div class="section-title reveal">Certifications &amp; Education</div>
+  <div class="certs-row reveal">
+    <div class="cert-chip">
+      <span class="cert-dot pursuing"></span>
+      <div>
+        <div class="cert-name">CompTIA PenTest+</div>
+        <div class="cert-sub">CompTIA · In Progress – 2025</div>
+      </div>
+    </div>
+    <div class="cert-chip">
+      <span class="cert-dot"></span>
+      <div>
+        <div class="cert-name">Cyber Security 101</div>
+        <div class="cert-sub">TryHackMe · Oct 2025</div>
+      </div>
+    </div>
+    <div class="cert-chip">
+      <span class="cert-dot"></span>
+      <div>
+        <div class="cert-name">Pre-Security Certification</div>
+        <div class="cert-sub">TryHackMe · 2024</div>
+      </div>
+    </div>
+    <div class="cert-chip">
+      <span class="cert-dot"></span>
+      <div>
+        <div class="cert-name">BSc Computer Science</div>
+        <div class="cert-sub">Sinhgad College of Science · GPA 8.25 · 2022–2025</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements -->
+  <div class="achieve-row reveal">
+    <div class="achieve-item">
+      <div class="achieve-num">30+</div>
+      <div class="achieve-label">TryHackMe Labs<br/><span>Networking · Admin · Pentesting</span></div>
+    </div>
+    <div class="achieve-item">
+      <div class="achieve-num">20+</div>
+      <div class="achieve-label">Vulnerabilities Found<br/><span>Across 5+ client apps at CyArt</span></div>
+    </div>
+    <div class="achieve-item">
+      <div class="achieve-num">893K+</div>
+      <div class="achieve-label">ML Training Payloads<br/><span>WAF-Sentinel · F1 score: 1.0</span></div>
+    </div>
+    <div class="achieve-item">
+      <div class="achieve-num">35%</div>
+      <div class="achieve-label">False Positive Reduction<br/><span>Via tuned scan policies</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label reveal">Get in touch</div>
+  <div class="section-title reveal">Work together</div>
+  <div class="contact-grid reveal">
+    <div>
+      <p class="contact-intro">
+        Available for VAPT engagements, web application security audits,
+        network assessments, and freelance security projects.
+        Currently based in India — remote-friendly.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:samshinde6369@gmail.com" class="contact-link">samshinde6369@gmail.com</a>
+        <a href="tel:+917522953494" class="contact-link">+91 75229 53494</a>
+        <a href="https://linkedin.com/in/samarthshinde01" target="_blank" class="contact-link">linkedin.com/in/samarthshinde01</a>
+        <a href="https://github.com/Mr-Samarth" target="_blank" class="contact-link">github.com/Mr-Samarth</a>
+      </div>
+    </div>
+    <div class="contact-form">
+      <input type="text" placeholder="Your name" />
+      <input type="email" placeholder="Your email" />
+      <textarea rows="4" placeholder="Describe your project or engagement..."></textarea>
+      <button class="btn-primary" style="align-self:flex-start;">Send message →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2025 <span>Samarth Shinde</span> — Penetration Tester</div>
+  <div>India · <span>Available for hire</span></div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(r => io.observe(r));
+
+  const lines = [
+    '<span class="acc">▶</span> burpsuite --project vapt-session',
+    '<span class="muted">Loading target scope...</span>',
+    '<span class="acc2">SCAN</span>  GET /login  200 OK',
+    '<span class="warn">FOUND</span> Missing CSRF token on POST /auth',
+    '<span class="acc2">SCAN</span>  Cookie: session — HttpOnly missing',
+    '<span class="warn">FOUND</span> Reflected XSS in ?q= parameter',
+    '<span class="acc">[+]</span> 4 issues logged — generating report',
+    '<span class="acc">▶</span> <span class="cursor"></span>',
+  ];
+  const body = document.getElementById('term-body');
+  let i = 0;
+  function nextLine() {
+    if (i >= lines.length) return;
+    const d = document.createElement('div');
+    d.className = 'term-line';
+    d.innerHTML = lines[i];
+    body.appendChild(d);
+    i++;
+    if (i < lines.length) setTimeout(nextLine, i === 1 ? 800 : 600);
+  }
+  setTimeout(nextLine, 1800);
+
+  // Resume download — embedded PDF
+  (function() {
+    var link = document.getElementById('resume-dl');
+    link.href = 'data:application/pdf;base64,JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQSA8PAovUyAvVVJJIC9UeXBlIC9BY3Rpb24gL1VSSSAobWFpbHRvOnNhbXNoaW5kZTYzNjlAZ21haWwuY29tKQo+PiAvQm9yZGVyIFsgMCAwIDAgXSAvUmVjdCBbIDEzMS43ODEzIDc1Ny4zODE5IDIzOS4xMzYzIDc2Ny44ODE5IF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago1IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL3d3dy5saW5rZWRpbi5jb20vaW4vc2FtYXJ0aHNoaW5kZTAxKQo+PiAvQm9yZGVyIFsgMCAwIDAgXSAvUmVjdCBbIDM2Ny4zNTAzIDc1Ny4zODE5IDQ5MS4xMTg4IDc2Ny44ODE5IF0gL1N1YnR5cGUgL0xpbmsgL1R5cGUgL0Fubm90Cj4+CmVuZG9iago2IDAgb2JqCjw8Ci9BIDw8Ci9TIC9VUkkgL1R5cGUgL0FjdGlvbiAvVVJJIChodHRwczovL2dpdGh1Yi5jb20vTXItU2FtYXJ0aC1TaGluZGUpCj4+IC9Cb3JkZXIgWyAwIDAgMCBdIC9SZWN0IFsgNTA3LjUwNjggNzU3LjM4MTkgNjI1LjU5NzMgNzY3Ljg4MTkgXSAvU3VidHlwZSAvTGluayAvVHlwZSAvQW5ub3QKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0Fubm90cyBbIDQgMCBSIDUgMCBSIDYgMCBSIF0gL0NvbnRlbnRzIDExIDAgUiAvTWVkaWFCb3ggWyAwIDAgNTk1LjI3NTYgODQxLjg4OTggXSAvUGFyZW50IDEwIDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAKICAvVHJhbnMgPDwKCj4+IC9UeXBlIC9QYWdlCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgMTAgMCBSIC9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iago5IDAgb2JqCjw8Ci9BdXRob3IgKFwoYW5vbnltb3VzXCkpIC9DcmVhdGlvbkRhdGUgKEQ6MjAyNjA1MTkwNzM5NDQrMDAnMDAnKSAvQ3JlYXRvciAoXCh1bnNwZWNpZmllZFwpKSAvS2V5d29yZHMgKCkgL01vZERhdGUgKEQ6MjAyNjA1MTkwNzM5NDQrMDAnMDAnKSAvUHJvZHVjZXIgKFJlcG9ydExhYiBQREYgTGlicmFyeSAtIFwob3BlbnNvdXJjZVwpKSAKICAvU3ViamVjdCAoXCh1bnNwZWNpZmllZFwpKSAvVGl0bGUgKFwoYW5vbnltb3VzXCkpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKMTAgMCBvYmoKPDwKL0NvdW50IDEgL0tpZHMgWyA3IDAgUiBdIC9UeXBlIC9QYWdlcwo+PgplbmRvYmoKMTEgMCBvYmoKPDwKL0ZpbHRlciBbIC9BU0NJSTg1RGVjb2RlIC9GbGF0ZURlY29kZSBdIC9MZW5ndGggNDE0MAo+PgpzdHJlYW0KR2IhU24+PnM5SSg0T1Q1a2EsIytOQGY3XVBeLURBJG9tNSpZcmpfUFBudFVPbTJmZltVQzUiP29BZlQyZiM9ciJZbT0xTURJay10V1JaRm4+ZV1ac2UjYTAhSWhfRl4yXmRbIjlGYWk0VThWVGIrYzdvOkE6Li9LaXQkV2c6bDpCaSwmKWU3QnIjN15QJT8oI147Rl9YT1ZRVk1hUWZaTENVUWpwa20sRzM8NkpbZDNMM0t1V3EuTjlNX0ImLVw4c1QoQj5nNENkJjNNV3BeXS5aLVhaVUxyN1NOZUFRTlljKzQvRiRfVEBPREA2bUtIMTkhW2kzaTpiMkZwazJyQGZNL29tVjxURC1taDsiZFBRLEcoNTY5bVBFYSZyaj4/VlFCbGtXJlAtYE5MLG9MMDs9XSxZI19bY0tsUmhEYyxpZSxSY0pzZlRnMkRqN0BDTFpdK2NJPS1nVUExKWVuZV87L0ooNyhxUTdWOThWakpgTGtEP0Y2V0w8SXBWSzgoLU9yKUM7TWtYO29XRk1wPkFfSSdOLmRONnEvakBLR2cqLkAkYmAxRmgicmp0aytTOylWP2xJZGM5XEZgYy04YF0nQ3RnTFEkITtGQkkyO0RQKzB0QWlhYUg2UE8wJVthOSVSa2NiODttczhpS0Y4MSI6NjQuOCs9LFhVc2JBREFOPypEQipWTTs+S0k6IVcmQWdcbC8tQWFdPmJZQTxZTFFob3NCJWU5RUQmMGtoRyRUbyNFXk5pbC5STlxlMlZtJSttUlt1NjE0a2hjaVghUypWaCtaZVpiQSVxQXFBcCFrbSdOPDU0RFFBcS9SUG9VJExwTGxHZGteNFsyb1MwWjtZKzJiZlhGbm5lPipSYD4vP0MtRVxPNFooOE9PVk80Y1oqYVxHZVomJFJtWVxZNVkmblc8YFBkJFc1LVVQKz9eTD5KKl1ATSg6SXM1XmFRKiJyYCxSLG9LS21tb2RZLzgiLlBlPjpDQDxbP01kKHBZWFBFMEdyJWFkZSoiNkpSKWM2Z0JqbCwkLV4vQjFVJWlLJltWLGIjamFnUyppbCZfKkFkYVRTNnN1YEhjZUI0alklPENlQWBiQGYjIWUhUHJYalQrZk8lPlBuLD42UEEnL1BzVVhmXSpvbjhMRFxtLGQ8Y1goYWJmU0JPLSw2PmErPTt0QCpkJ1ssIyI9I14lOlBNQ1FbS3BWYVlwV2tiS051bVVrXkIlay9jbCJSXFdEWkBuOSdiMk5TRTE2cXVMMCdEWGhJJz1zRl8kKlFoQS5fM1xQdDNRczA/L1ZzW2dHKDZCQiE+Wm9BLFluPF86XyFfUTxLNyZDVDRFQUg9Vl5yNWQnazNxTG40NVZcZjM2MVdvQ1xxb0AxYkVEP0gtLjc1cTJfRGA2X1guRmQ5JjMzSylONFJPTF0sVm5KKGEtSE86QC5eXk8/PU43UUVcUEJKbU9VP0tXNz5IJlhBbjxaYm0xSDJkRG9SLCtfTSZRKy9sSkpkaClMMVpwPEFdUixVVUtEWFReSzhVW1oydTJeJEhEPVwiTSMnPmpQWkRPVExBIzRdO2g9XCJKTFAsYl08W1VxV0xQQT9bIURbPSkxRTUoUG4hNWJKOGg7XE9hQC5MYEgmUWgpSSI9bGVudUUjOWMqO0RqJ2BGQnNhL0tDYGY+Nl0+Ul5uJ3N1UE9eWT91WSkxKGRYbCNhaUozJUhyWSorYEVRJygvYUtjU14mSGtcIjMvaS1LbmNoJjhJMEMtXEJtPjdxRi0icVcqXVw+VCJuOFNcZSs8O0gsKGklVVQiJ3RrYV1mKWAtNWA1KWN0RHJeJGs8M3EuOkpBSzI/YmhtPjBfbTk7PG0qcT1JKSo5VDhKY1leNDVhcEo/RiNWPXVUXUQ+Tm1kYy5nPUJzPUVLSGMwNClaM0JUZkUwRjtucEpOcyUyJyM+OU9Pb0o4bWxeQmx1a3JXaXVjI0lULWYvMWYvXnAmTlZQV24paiVDbmZyImtiayJPT0FHKzxfLEFCRHJIJzRyNDEkJWIxN204Pyxka2xuRiNdYmo7blQ4WjpYMUE7NEBCUVhyNEtqPStfXkdnPFNMdSh1VG9hVUxXIjZIJmEiI3RBZEYtMTZiR2ZqbWhxLDtqPHI2J1p1Qzg6a04vQ1BKR289R0AlNDowZygwKXQsJ1ZhalNlXkNcLz1pInNlMlM0IyhgKydrQnE6YDlaSW9nczNTKDJDQF1dMm5HS0I4ZXJsQzlkRVxgcS9pbS1QSnNJamI4NDVUO0wrMmxacUJkZjVIZkNQPGZbdSVgIilQTShzLiokMz0nYFZcODZMO3A2Y0NGdU9PO1xQYXNmJzA8bDtCSXNJa2ZoJCNQIS4uSSdIbWhuQWliYk5IIXNzQUJWQVxNQjRDWkRWTmRgTiYmaSdgUjAlKS5jalg8dHQoTT9qMSRLNS9XXScnPzgvaS0oM3BpZj5YUGVqaGspdUM3LlZGWEZKXFRZVi5iNCtWV0kmQU1ZYkFQJ1dQKVImVEFpJ0xcU0w9QSplb3BsNjpJV0k4Zy4hPlVGZTc7IzdsPlowIUUmcj9yW1kvUSlYTF4wVEFJK3IpS2QkN1F1ZVMwWm42ODdkV2NERC1sXyheSVFOUENxIWZiRmk4LlU0JTckRilNRU5APTMxUjg8TihkVl5dUWZxaE45RE9bK3RxV0pTSGQsOVVQXmk7SUxFaDstXzRJOkdHbDBIJjVBUW9lNVVMRGc8byhnW1xDZUYsbmI2XktcU0FtLGdca1ltXydwJ1RsTkorUGY0QW9qVFFDXltWQnBzQTBxLS9kaV8hPWdJPUknYkkqMzc3SW0vWmNmcT4jMiInVV9yMGg7Sz1kN2pyQ1hsayYuXyFPPzgoQmReZCpyITwqT15McFdfVWZnXkImZDExSC1xUmlYM3RPaC8wcyRcby10Nk1rW2o+KlRUODNrdVc0TjNUZD48TSRBYU1CLjBmTDgickciUTNcUUhyZi1pQ3JdaGdMKkpoYDBiVV9ITiYkJjphci5BdCpWSEwoUzZtQzYjK0gja0JiO3VSJ0s2cTwsUE4+MjRsMGE6RFlpUCxkOVRvY0Y/YiM+bWY6XG9wIVlKdDtnRUliKU5QJFtcS2hLMzFIMFBWUD5gO2tWO1hFc1U5bWckTnBFNVE2NFp1JzpOTENTaFM+LyslIzNZLlldTSNTUjhVZVNWSkNdaXVvMDkhN1RJQS0mJjxxTF5FRVdyWC1uKjYzaE5zZTUwSixsSSdWZkQ2bHRRdFhIR3AmcSgkXGNNSEpJckpFKlo3aio6YFlMWU9mPyhvQyokWmBrRDIsclNgJ0hFLWYvTV8+SVBncSRAO3Q+LmszXV1kcSlkZz05ZXJAOl1gI0g6TD5FTEJEP0xEZnJkci5KUU4zM0NcRjBTM1AqIl0xJ0hqTiI8LCVoQEtHQkRcUkYsayFXTjdpXVkyIzJKMypPTy1VLzQhUCVZY3JAal9pKjMqMVFMYEAsKVxNRC9TSXNIYnQ8Ol8sKTs6PTw/Z3QzMEJQYjFgUFI6KVFmTVxSNSdDMmU8RWdmLmIsYWpuS04hZWonJlY9PVRxUDF1b2IxZDMrMlNBVzFpK29RYUhhWmtMNmUhK3FYbDgpUStAUEdNdSkkP1dyNDw0Kk1wb0hvRTAraiNjYD1fNVAlc2RaODRpOWdycmdyWj4jc3BbYloxTSlVZFFPYTtLbVoqRSREUFUrTW1DXUpKYEYpSSpqQD9xbmJqLVFIQlBZYSkvWiI+Y2xxM00ybDdSZD1wVWVyUUgjJlZCMUFgb0xHP0RSIU0qLTo4JSc6a3EsY2JwS3RQWEhZay1vQ1lkbG5yPlBnRi00TGBfTmJvQE4zWjlxNWpLaCZNUGBYKU4mQFFqZVQ+Tk9XbyQuYTVvYUs8Zj4yYWUtcUtldTVIPEFWW2c5UTYjOywzLD5eRmYzJGBFS00uS2FyN2EkTnM6TDEtbmJzXS9jQkxeOVtpYTVVKkdQKyZQLW0mJG5nRUdZZGYyU0UiZS0xLWFIcXVlSWk2SyFYLWdPUURAW21AW1EwaEROV0JyUl9maVxeY01SJ2M3SlAmJWc6OiNrL1IvVEtXbW1fY0U3P11Gb2FrLiFoaElCMUciKUxpO0ZkVFQ9ImpIN0orPTQlKHFlKUJvOSFNZSY8XE4xMnNEU0hFc1glKlcwcFg2TFEnQzh1VV9BLihScXAyLFBwc2huLzxvTiFYVzpEb1R1YUE6WSk/bltkYHRGW2x1aCNgaSRDV1lqaT9tN2Ysa0olYForRy5MIW1pUWs9L0EmbHAiT2tQKE4paVonVjIvYm8jTzNfRT5LaXIxa0VvQTxcUSwsRktNOywlU2gyclkkL3IkOlxfVSVBM1VXdG91JlgiamkwTkYyV1RiXS9ML1VgKW1qRC1SW0giYDxQPjpkM2YjaGosMmpYNCEwPSgpWDczJyFsMURvPFpBLyVWIlRUaikqK1snZWFXRDM7YkhHOltTOSNSdW5lS3RbcDYqSD1QbV1VMTtBalFpJixjKmFTKG4hUEMwT11oL3BnbV4+JTJgRy1DJCc1OjBJRHAyakpxZ2U1NmElI1dhQnBzO081bz0+ZGFBTVYib2dUU2RBLG5xVCZpIURDbDciS29bOnFSTE5HXTJWdDIzMkxyRilqIygxT1NuQ0pIcm1JbSFBV28nKEY+LXJeLjxBMi1wZ2ZOXzQ4KXFHLVRbdDFwWHRDW2MoUjBxW15QO0NHcjw6Lz5DKTdEUWorOkxJTGA+LypbN1JpRG8rSzQrXjQoJkFjWzReNk0xImpAOidMM2NTdWNaUjsnYmg0MC5lU003bDtrXktPN24iS1pNQjRDITdNKFUucnNQMFdhW25YOjklWXFnLzJmam5nSFRNO2kiWzx1P0s2RDFJTiRUPGYpYz4kNWQkRVRLVj5pJCNVIl1fVlErT2Y+QVVJVCdfb2FSJ0NkPEZNc1owM3UnNXFZTEtqZEZAbiNOKyNFN1EkJUMwOj4pRiYvLEM0TF1xXDV0QWxqOzZjRHE+ZG1JYlo0XmZYTyxeNCouMzxySktaTV9CWiZzLTxiLCF1dD8mMFsxUXJZVW5EL1xAbWc0KkI+MCo9bSFlb25VJFthYS9bcENUPEM3K1M1ITkyKnNcTlsmUF5Fbz5ONTUnVURtNDJfc1M+YiNoOXIpR0FsYz8za2wvdGVOSG1mSyY+bWhwQTpqQURXWS03SUZVKVMiKCZmRl09a086czEzXi1eTUlxMWAiRyNRWE9oWElnO1Q8UXI7WHJBVVtsIWRudFRKYnJrLGd0PmspK1hoTVNwXCdxQ0hQXVdQcXRNU3QiLjIjNThHUUstOnVMYXVZbTxQalZwcV9ESTYzblpWNGlCP3UpVCxPNiRDJE9UbDtWVElkYltYWCNvL246KlA6UiEqaltuVTs2ZTsyLz40KEM3Z1M2ZzRwTFlURzFTYW1DUS1RLVlbaTM3PkBXITFzQSJxKHUrKUJGOTxCOCJrSGQxV2hJZlU6N25lX34+ZW5kc3RyZWFtCmVuZG9iagp4cmVmCjAgMTIKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDYxIDAwMDAwIG4gCjAwMDAwMDAxMDIgMDAwMDAgbiAKMDAwMDAwMDIwOSAwMDAwMCBuIAowMDAwMDAwMzIxIDAwMDAwIG4gCjAwMDAwMDA1MDMgMDAwMDAgbiAKMDAwMDAwMDY5OCAwMDAwMCBuIAowMDAwMDAwODg2IDAwMDAwIG4gCjAwMDAwMDExMjEgMDAwMDAgbiAKMDAwMDAwMTE5MCAwMDAwMCBuIAowMDAwMDAxNDcwIDAwMDAwIG4gCjAwMDAwMDE1MzAgMDAwMDAgbiAKdHJhaWxlcgo8PAovSUQgCls8Mjc4MzQ1ZWRiMTgzNzE5NzhhMDcyZTVkYzExYjllZTI+PDI3ODM0NWVkYjE4MzcxOTc4YTA3MmU1ZGMxMWI5ZWUyPl0KJSBSZXBvcnRMYWIgZ2VuZXJhdGVkIFBERiBkb2N1bWVudCAtLSBkaWdlc3QgKG9wZW5zb3VyY2UpCgovSW5mbyA5IDAgUgovUm9vdCA4IDAgUgovU2l6ZSAxMgo+PgpzdGFydHhyZWYKNTc2MgolJUVPRgo=';
+  })();
+</script>
+</body>
+</html>
